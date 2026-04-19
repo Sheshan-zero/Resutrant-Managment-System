@@ -1,0 +1,44 @@
+@model RestaurantManagementSystem.Models.MenuItem
+@{
+    ViewData["Title"] = "Delete Menu Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Are you sure you want to delete this menu item?</p>
+                
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Food Name</dt>
+                    <dd class="col-sm-8 fw-600">@Model.FoodName</dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.Category</dd>
+
+                    <dt class="col-sm-4">Price</dt>
+                    <dd class="col-sm-8">@Model.Price.ToString("C2")</dd>
+
+                    <dt class="col-sm-4">Stock</dt>
+                    <dd class="col-sm-8">@Model.QuantityAvailable</dd>
+                </dl>
+
+                <hr />
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="FoodId" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,112 @@
+@model RestaurantManagementSystem.Models.ViewModels.PaymentIndexViewModel
+@{
+    ViewData["Title"] = "Payments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Payments</h4>
+        <p class="text-muted mb-0">View all payment transactions</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Payment Method</label>
+                <select name="paymentMethod" class="form-select">
+                    <option value="">All Methods</option>
+                    <option value="Cash" selected="@(Model.PaymentMethod == "Cash")">Cash</option>
+                    <option value="Credit Card" selected="@(Model.PaymentMethod == "Credit Card")">Credit Card</option>
+                    <option value="Debit Card" selected="@(Model.PaymentMethod == "Debit Card")">Debit Card</option>
+                    <option value="UPI" selected="@(Model.PaymentMethod == "UPI")">UPI</option>
+                    <option value="Wallet" selected="@(Model.PaymentMethod == "Wallet")">Wallet</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">From</label>
+                <input type="date" name="startDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To</label>
+                <input type="date" name="endDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-1">
+                <a asp-action="Index" class="btn btn-outline-secondary w-100" title="Clear">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Payment #</th>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model.Payments)
+                {
+                    <tr>
+                        <td class="fw-600">#@payment.PaymentId</td>
+                        <td>
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@payment.OrderId" class="text-decoration-none">
+                                #@payment.OrderId
+                            </a>
+                        </td>
+                        <td>@payment.Order?.Customer?.CustomerName</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                @if (payment.PaymentMethod == "Cash")
+                                {
+                                    <i class="bi bi-cash me-1"></i>
+                                }
+                                else if (payment.PaymentMethod == "UPI")
+                                {
+                                    <i class="bi bi-phone me-1"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-credit-card me-1"></i>
+                                }
+                                @payment.PaymentMethod
+                            </span>
+                        </td>
+                        <td class="fw-600">@payment.Amount.ToString("C2")</td>
+                        <td>@payment.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td>
+                            <a asp-action="Receipt" asp-route-id="@payment.PaymentId" class="btn btn-sm btn-outline-primary" title="View Receipt">
+                                <i class="bi bi-printer"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (!Model.Payments.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-credit-card" style="font-size: 3rem;"></i>
+        <p class="mt-3">No payments recorded yet.</p>
+    </div>
+}

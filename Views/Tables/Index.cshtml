@@ -1,0 +1,132 @@
+@model IEnumerable<RestaurantManagementSystem.Models.Table>
+@{
+    ViewData["Title"] = "Table Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Tables</h4>
+        <p class="text-muted mb-0">Manage restaurant tables and seating</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add Table
+        </a>
+    }
+</div>
+
+<!-- Table Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="stat-icon success"><i class="bi bi-check-circle"></i></div>
+            <div class="stat-value">@Model.Count(t => t.Status == RestaurantManagementSystem.Models.TableStatus.Available)</div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger">
+            <div class="stat-icon danger"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">@Model.Count(t => t.Status == RestaurantManagementSystem.Models.TableStatus.Occupied)</div>
+            <div class="stat-label">Occupied</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card warning">
+            <div class="stat-icon warning"><i class="bi bi-calendar-check"></i></div>
+            <div class="stat-value">@Model.Count(t => t.Status == RestaurantManagementSystem.Models.TableStatus.Reserved)</div>
+            <div class="stat-label">Reserved</div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Grid -->
+<div class="row g-4">
+    @foreach (var table in Model)
+    {
+        var statusClass = table.Status switch
+        {
+            RestaurantManagementSystem.Models.TableStatus.Available => "table-available",
+            RestaurantManagementSystem.Models.TableStatus.Occupied => "table-occupied",
+            RestaurantManagementSystem.Models.TableStatus.Reserved => "table-reserved",
+            _ => ""
+        };
+        var activeOrder = table.Orders.FirstOrDefault();
+
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="table-card @statusClass">
+                <div class="table-card-header">
+                    <div class="table-number">T@(table.TableNumber)</div>
+                    <span class="badge status-@table.Status.ToString().ToLower()">@table.Status</span>
+                </div>
+                <div class="table-card-body">
+                    <div class="table-info">
+                        <div><i class="bi bi-people me-1"></i> @table.Capacity seats</div>
+                        <div><i class="bi bi-geo-alt me-1"></i> @table.Location</div>
+                    </div>
+                    @if (activeOrder != null)
+                    {
+                        <div class="table-order-info mt-2">
+                            <small class="text-muted">Active Order</small>
+                            <div>
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@activeOrder.OrderId" class="text-decoration-none fw-600">
+                                    #@activeOrder.OrderId — @activeOrder.Customer?.CustomerName
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="table-card-footer">
+                    @if (table.Status == RestaurantManagementSystem.Models.TableStatus.Available)
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@table.TableId" />
+                            <input type="hidden" name="status" value="@RestaurantManagementSystem.Models.TableStatus.Occupied" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Mark Occupied">
+                                <i class="bi bi-people-fill"></i>
+                            </button>
+                        </form>
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@table.TableId" />
+                            <input type="hidden" name="status" value="@RestaurantManagementSystem.Models.TableStatus.Reserved" />
+                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Reserve">
+                                <i class="bi bi-calendar-check"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@table.TableId" />
+                            <input type="hidden" name="status" value="@RestaurantManagementSystem.Models.TableStatus.Available" />
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Available">
+                                <i class="bi bi-check-circle"></i> Free
+                            </button>
+                        </form>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@table.TableId" class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form asp-action="Delete" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@table.TableId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete Table T@(table.TableNumber)?')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-grid-3x3-gap" style="font-size: 3rem;"></i>
+        <p class="mt-3">No tables configured yet.</p>
+    </div>
+}

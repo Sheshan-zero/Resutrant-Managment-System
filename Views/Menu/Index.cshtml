@@ -1,0 +1,97 @@
+@model IEnumerable<RestaurantManagementSystem.Models.MenuItem>
+@{
+    ViewData["Title"] = "Menu Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Menu Items</h4>
+        <p class="text-muted mb-0">Manage your restaurant's food items</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Add Item
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search</label>
+                <input type="text" name="searchString" value="@ViewBag.CurrentSearch" class="form-control" placeholder="Search food items..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in (List<string>)ViewBag.Categories)
+                    {
+                        <option value="@cat" selected="@(ViewBag.CurrentCategory == cat)">@cat</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Menu Items Table -->
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Food Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.FoodId</td>
+                        <td class="fw-500">@item.FoodName</td>
+                        <td><span class="badge bg-primary-subtle text-primary">@item.Category</span></td>
+                        <td class="fw-600">@item.Price.ToString("C2")</td>
+                        <td>
+                            <span class="@(item.QuantityAvailable < 10 ? "text-danger fw-600" : "")">
+                                @item.QuantityAvailable
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge status-@item.Status.ToString().ToLower()">@item.Status</span>
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.FoodId" class="btn btn-sm btn-outline-primary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.FoodId" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-book" style="font-size: 3rem;"></i>
+        <p class="mt-3">No menu items found. Add your first item!</p>
+    </div>
+}
+
+

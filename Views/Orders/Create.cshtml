@@ -1,0 +1,181 @@
+@model RestaurantManagementSystem.Models.ViewModels.OrderCreateViewModel
+@{
+    ViewData["Title"] = "Create Order";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-receipt me-2"></i>Create New Order
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" id="orderForm">
+                    <div asp-validation-summary="All" class="alert alert-danger" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="CustomerId" class="form-label"></label>
+                            <select asp-for="CustomerId" class="form-select">
+                                <option value="">-- Select Customer --</option>
+                                @if (Model.Customers != null)
+                                {
+                                    @foreach (var c in Model.Customers)
+                                    {
+                                        <option value="@c.CustomerId">@c.CustomerName (@(c.Phone ?? "No Phone"))</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TableId" class="form-label">Assign Table <small class="text-muted">(Optional)</small></label>
+                            <select asp-for="TableId" class="form-select">
+                                <option value="">-- No Table (Takeaway) --</option>
+                                @if (Model.Tables != null)
+                                {
+                                    @foreach (var t in Model.Tables)
+                                    {
+                                        <option value="@t.TableId">T@(t.TableNumber) — @t.Capacity seats (@t.Location)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3"><i class="bi bi-basket me-1"></i> Order Items</h6>
+
+                    <div id="orderItems">
+                        <div class="order-item-row row g-3 mb-3 align-items-end" data-index="0">
+                            <div class="col-md-6">
+                                <label class="form-label">Menu Item</label>
+                                <select name="Items[0].FoodId" class="form-select menu-item-select" onchange="updatePrice(this, 0)">
+                                    <option value="">-- Select Item --</option>
+                                    @if (Model.MenuItems != null)
+                                    {
+                                        @foreach (var item in Model.MenuItems)
+                                        {
+                                            <option value="@item.FoodId" data-price="@item.Price" data-stock="@item.QuantityAvailable">
+                                                @item.FoodName (@item.Category) - @item.Price.ToString("C2") [Stock: @item.QuantityAvailable]
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="Items[0].Quantity" value="1" min="1" class="form-control qty-input" onchange="calculateTotal()" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Price</label>
+                                <input type="text" class="form-control item-price" readonly placeholder="Rs. 0.00" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-outline-danger w-100" onclick="removeItem(this)" disabled>
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-outline-primary mb-4" onclick="addItem()">
+                        <i class="bi bi-plus-lg"></i> Add Another Item
+                    </button>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0">Estimated Total:</h5>
+                        <h4 class="mb-0 text-primary" id="orderTotal">Rs. 0.00</h4>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg"></i> Place Order
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let itemIndex = 1;
+
+        function addItem() {
+            const container = document.getElementById('orderItems');
+            const firstRow = container.querySelector('.order-item-row');
+            const newRow = firstRow.cloneNode(true);
+            
+            newRow.dataset.index = itemIndex;
+            
+            newRow.querySelector('[name^="Items"]').name = `Items[${itemIndex}].FoodId`;
+            newRow.querySelector('[name^="Items"]').value = '';
+            newRow.querySelectorAll('[name^="Items"]')[1].name = `Items[${itemIndex}].Quantity`;
+            newRow.querySelectorAll('[name^="Items"]')[1].value = 1;
+            newRow.querySelector('.item-price').value = '';
+            
+            const select = newRow.querySelector('.menu-item-select');
+            select.setAttribute('onchange', `updatePrice(this, ${itemIndex})`);
+            
+            newRow.querySelector('.btn-outline-danger').disabled = false;
+            
+            container.appendChild(newRow);
+            itemIndex++;
+            
+            updateRemoveButtons();
+        }
+
+        function removeItem(btn) {
+            const row = btn.closest('.order-item-row');
+            row.remove();
+            reindexItems();
+            calculateTotal();
+            updateRemoveButtons();
+        }
+
+        function reindexItems() {
+            const rows = document.querySelectorAll('.order-item-row');
+            rows.forEach(function(row, i) {
+                row.dataset.index = i;
+                row.querySelector('[name^="Items"]').name = `Items[${i}].FoodId`;
+                row.querySelectorAll('[name^="Items"]')[1].name = `Items[${i}].Quantity`;
+                row.querySelector('.menu-item-select').setAttribute('onchange', `updatePrice(this, ${i})`);
+            });
+            itemIndex = rows.length;
+        }
+
+        function updateRemoveButtons() {
+            const rows = document.querySelectorAll('.order-item-row');
+            rows.forEach(function(row) {
+                row.querySelector('.btn-outline-danger').disabled = rows.length <= 1;
+            });
+        }
+
+        function updatePrice(select, index) {
+            const option = select.options[select.selectedIndex];
+            const price = option.dataset.price || 0;
+            const row = select.closest('.order-item-row');
+            const priceInput = row.querySelector('.item-price');
+            priceInput.value = price > 0 ? `Rs. ${parseFloat(price).toFixed(2)}` : '';
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            const rows = document.querySelectorAll('.order-item-row');
+            rows.forEach(function(row) {
+                const select = row.querySelector('.menu-item-select');
+                const qty = parseInt(row.querySelector('.qty-input').value) || 0;
+                const option = select.options[select.selectedIndex];
+                const price = parseFloat(option?.dataset.price) || 0;
+                total += price * qty;
+            });
+            document.getElementById('orderTotal').textContent = `Rs. ${total.toFixed(2)}`;
+        }
+    </script>
+}

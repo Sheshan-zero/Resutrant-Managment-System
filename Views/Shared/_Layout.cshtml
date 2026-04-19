@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Restaurant Management System</title>
+    <meta name="description" content="Restaurant Management System - Manage orders, menu, customers and payments" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RestaurantManagementSystem.styles.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="d-flex" id="wrapper">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-brand">
+                    <i class="bi bi-shop"></i>
+                    <span>RMS</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" 
+                       asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Menu" ? "active" : "")" 
+                           asp-controller="Menu" asp-action="Index">
+                            <i class="bi bi-book"></i>
+                            <span>Menu</span>
+                        </a>
+                    }
+
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" 
+                       asp-controller="Customers" asp-action="Index">
+                        <i class="bi bi-people"></i>
+                        <span>Customers</span>
+                    </a>
+
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Orders" ? "active" : "")" 
+                       asp-controller="Orders" asp-action="Index">
+                        <i class="bi bi-receipt"></i>
+                        <span>Orders</span>
+                    </a>
+
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Tables" ? "active" : "")" 
+                       asp-controller="Tables" asp-action="Index">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                        <span>Tables</span>
+                    </a>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Waiter"))
+                    {
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reservations" ? "active" : "")" 
+                           asp-controller="Reservations" asp-action="Index">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Reservations</span>
+                        </a>
+                    }
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Cashier"))
+                    {
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Payments" ? "active" : "")" 
+                           asp-controller="Payments" asp-action="Index">
+                            <i class="bi bi-credit-card"></i>
+                            <span>Payments</span>
+                        </a>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")" 
+                           asp-controller="Reports" asp-action="Index">
+                            <i class="bi bi-graph-up"></i>
+                            <span>Reports</span>
+                        </a>
+                    }
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <i class="bi bi-person-circle"></i>
+                        <span>@User.Identity?.Name</span>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-logout" title="Logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content" id="page-content">
+                <div class="topbar">
+                    <button class="btn btn-link sidebar-toggle" id="sidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="topbar-title">@ViewData["Title"]</h5>
+                    <div class="topbar-right">
+                        <span class="badge bg-primary-subtle text-primary-emphasis role-badge">
+                            @{
+                                string role = "User";
+                                if (User.IsInRole("Admin")) role = "Admin";
+                                else if (User.IsInRole("Waiter")) role = "Waiter";
+                                else if (User.IsInRole("Cashier")) role = "Cashier";
+                            }
+                            <i class="bi bi-shield-check"></i> @role
+                        </span>
+                    </div>
+                </div>
+
+                <main class="main-content">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

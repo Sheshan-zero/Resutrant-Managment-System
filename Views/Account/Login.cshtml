@@ -1,0 +1,59 @@
+@model RestaurantManagementSystem.Controllers.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="brand-icon">
+            <i class="bi bi-shop"></i>
+        </div>
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Sign in to Restaurant Management System</p>
+
+        <form asp-action="Login" asp-controller="Account" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control" placeholder="admin@rms.com" autofocus />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </button>
+        </form>
+
+        <div class="demo-creds">
+            <h6><i class="bi bi-info-circle"></i> Demo Credentials</h6>
+            <div class="mb-1"><strong>Admin:</strong> <code>admin@rms.com</code> / <code>Admin@123</code></div>
+            <div class="mb-1"><strong>Waiter:</strong> <code>waiter@rms.com</code> / <code>Waiter@123</code></div>
+            <div><strong>Cashier:</strong> <code>cashier@rms.com</code> / <code>Cashier@123</code></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+

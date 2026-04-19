@@ -1,0 +1,288 @@
+@model RestaurantManagementSystem.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Top Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card primary">
+            <div class="stat-icon primary"><i class="bi bi-receipt"></i></div>
+            <div class="stat-value">@Model.TotalOrders</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card success">
+            <div class="stat-icon success"><i class="bi bi-currency-rupee"></i></div>
+            <div class="stat-value">@Model.TodayRevenue.ToString("C0")</div>
+            <div class="stat-label">Today's Revenue</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card warning">
+            <div class="stat-icon warning"><i class="bi bi-currency-rupee"></i></div>
+            <div class="stat-value">@Model.TotalRevenue.ToString("C0")</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card info">
+            <div class="stat-icon info"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-value">@Model.PendingOrders</div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Sales Chart -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bar-chart me-2"></i>Sales — Last 7 Days</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Overview -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Table Overview
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span><i class="bi bi-check-circle text-success me-2"></i>Available</span>
+                    <span class="fw-700 text-success">@Model.TablesAvailable</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span><i class="bi bi-people-fill text-danger me-2"></i>Occupied</span>
+                    <span class="fw-700 text-danger">@Model.TablesOccupied</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span><i class="bi bi-calendar-check text-warning me-2"></i>Reserved</span>
+                    <span class="fw-700 text-warning">@Model.TablesReserved</span>
+                </div>
+                <a asp-controller="Tables" asp-action="Index" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                    <i class="bi bi-grid-3x3-gap"></i> View Tables
+                </a>
+            </div>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning me-2"></i>Today's Summary
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Completed Today</span>
+                    <span class="fw-600">@Model.CompletedOrdersToday</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Total Customers</span>
+                    <span class="fw-600">@Model.TotalCustomers</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Low Stock Items</span>
+                    <span class="fw-600 text-danger">@Model.LowStockItems</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Orders -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>Recent Orders</span>
+                <a asp-controller="Orders" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentOrders.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.RecentOrders.Take(7))
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.OrderId" class="text-decoration-none fw-500">#@order.OrderId</a></td>
+                                        <td>@order.Customer?.CustomerName</td>
+                                        <td class="fw-600">@order.TotalAmount.ToString("C0")</td>
+                                        <td><span class="badge status-@order.Status.ToString().ToLower()">@order.Status</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                        <p class="mt-2">No orders yet</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Selling Items -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-trophy me-2 text-warning"></i>Top Selling Items
+            </div>
+            <div class="card-body p-0">
+                @if (Model.TopSellingItems.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @{ int rank = 1; }
+                        @foreach (var item in Model.TopSellingItems)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-primary-subtle text-primary me-2">@(rank++)</span>
+                                    <span class="fw-500">@item.FoodName</span>
+                                    <br /><small class="text-muted ms-4">@item.Category</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-600">@item.TotalQuantity sold</div>
+                                    <small class="text-muted">@item.TotalRevenue.ToString("C0")</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <p class="mb-0">No sales data yet</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock + Recent Payments -->
+    <div class="col-lg-3">
+        <!-- Low Stock Alert -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-exclamation-triangle me-2 text-warning"></i>Low Stock
+                <span class="badge bg-danger ms-2">@Model.LowStockItems</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.LowStockMenuItems.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var item in Model.LowStockMenuItems)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <div>
+                                    <div class="fw-500" style="font-size: 0.85rem;">@item.FoodName</div>
+                                </div>
+                                <span class="badge bg-danger-subtle text-danger">@item.QuantityAvailable left</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3 text-muted">
+                        <i class="bi bi-check-circle"></i>
+                        <p class="mt-1 mb-0" style="font-size: 0.85rem;">All items well stocked</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-credit-card me-2"></i>Recent Payments
+            </div>
+            <div class="card-body p-0">
+                @if (Model.RecentPayments.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var payment in Model.RecentPayments)
+                        {
+                            <div class="list-group-item py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-500" style="font-size: 0.85rem;">@payment.Order?.Customer?.CustomerName</span>
+                                    <span class="fw-600 text-success" style="font-size: 0.85rem;">@payment.Amount.ToString("C0")</span>
+                                </div>
+                                <small class="text-muted">@payment.PaymentMethod • @payment.PaymentDate.ToString("hh:mm tt")</small>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3 text-muted">
+                        <p class="mb-0" style="font-size: 0.85rem;">No payments yet</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart');
+        if (salesCtx) {
+            new Chart(salesCtx, {
+                type: 'bar',
+                data: {
+                    labels: [@Html.Raw(string.Join(",", Model.DailySales.Select(d => $"'{d.Date}'")))],
+                    datasets: [{
+                        label: 'Revenue (Rs.)',
+                        data: [@Html.Raw(string.Join(",", Model.DailySales.Select(d => d.Amount.ToString("F0"))))],
+                        backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: { callback: value => 'Rs. ' + value.toLocaleString() }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

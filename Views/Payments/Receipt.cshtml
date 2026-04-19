@@ -1,0 +1,113 @@
+@model RestaurantManagementSystem.Models.Payment
+@{
+    ViewData["Title"] = "Payment Receipt";
+}
+
+<div class="receipt">
+    <div class="receipt-header">
+        <h3>🍴 Restaurant Management System</h3>
+        <p class="mb-0" style="font-size: 0.85rem;">123 Food Street, City Center</p>
+        <p class="text-muted mb-0" style="font-size: 0.8rem;">Phone: +91 98765 43210 | GST: 27XXXXX1234X1Z5</p>
+        <hr style="border-style: dashed; margin: 12px 0;" />
+        <p class="fw-600 mb-0">PAYMENT RECEIPT</p>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-6">
+            <small class="text-muted">Receipt #</small>
+            <div class="fw-600">RMS-@Model.PaymentId.ToString("D5")</div>
+        </div>
+        <div class="col-6 text-end">
+            <small class="text-muted">Date</small>
+            <div class="fw-500">@Model.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-6">
+            <small class="text-muted">Customer</small>
+            <div class="fw-600">@Model.Order?.Customer?.CustomerName</div>
+        </div>
+        <div class="col-6 text-end">
+            <small class="text-muted">Order #</small>
+            <div class="fw-500">#@Model.OrderId</div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        @if (Model.Order?.Table != null)
+        {
+            <div class="col-6">
+                <small class="text-muted">Table</small>
+                <div class="fw-500">T@(Model.Order.Table.TableNumber) — @Model.Order.Table.Location</div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ProcessedBy))
+        {
+            <div class="col-6 @(Model.Order?.Table != null ? "text-end" : "")">
+                <small class="text-muted">Cashier</small>
+                <div class="fw-500">@Model.ProcessedBy</div>
+            </div>
+        }
+    </div>
+
+    <hr />
+
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Price</th>
+                <th class="text-end">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Order?.OrderItems != null)
+            {
+                @foreach (var item in Model.Order.OrderItems)
+                {
+                    <tr>
+                        <td>@item.MenuItem?.FoodName</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@item.UnitPrice.ToString("C2")</td>
+                        <td class="text-end">@item.Subtotal.ToString("C2")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <hr />
+
+    <div class="row mb-1">
+        <div class="col-8 text-end text-muted">Subtotal:</div>
+        <div class="col-4 text-end fw-500">@Model.Amount.ToString("C2")</div>
+    </div>
+    <div class="row mb-1">
+        <div class="col-8 text-end text-muted">Tax (0%):</div>
+        <div class="col-4 text-end fw-500">Rs. 0.00</div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-8 text-end fw-700">Grand Total:</div>
+        <div class="col-4 text-end fw-700 fs-5 text-primary">@Model.Amount.ToString("C2")</div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-8 text-end text-muted">Payment Method:</div>
+        <div class="col-4 text-end fw-500">@Model.PaymentMethod</div>
+    </div>
+
+    <div class="receipt-footer">
+        <p class="mb-1">Thank you for dining with us! 🙏</p>
+        <small>This is a computer-generated receipt. No signature required.</small>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <button onclick="window.print()" class="btn btn-primary">
+        <i class="bi bi-printer"></i> Print Receipt
+    </button>
+    <a asp-controller="Payments" asp-action="Index" class="btn btn-outline-secondary ms-2">
+        <i class="bi bi-arrow-left"></i> Back to Payments
+    </a>
+</div>
